@@ -21,6 +21,8 @@ import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -64,11 +66,28 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
     private fun buildCodeGate() {
-        val root = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(0xFF10131A.toInt())
+        }
+        val cow = ImageView(this).apply {
+            setImageResource(R.drawable.pebble_icon)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            alpha = 0.22f
+        }
+        root.addView(cow, FrameLayout.LayoutParams(-1, -1))
+        // Slow, dim pulse on the cow only: no rapid strobing or full-screen flashes.
+        cow.animate().alpha(0.38f).setDuration(1100).withEndAction {
+            cow.animate().alpha(0.18f).setDuration(1100).withEndAction {
+                cow.animate().alpha(0.38f).setDuration(1100).withEndAction {
+                    cow.animate().alpha(0.22f).setDuration(1100).start()
+                }.start()
+            }.start()
+        }.start()
+
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(28), dp(28), dp(28), dp(28))
-            setBackgroundColor(0xFF10131A.toInt())
         }
         val heading = TextView(this).apply {
             text = "// ACCESS CORRUPTED //"
@@ -108,10 +127,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 }
             }
         }
-        root.addView(heading, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
-        root.addView(subtitle, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
-        root.addView(codeInput, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
-        root.addView(unlock, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        content.addView(heading, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        content.addView(subtitle, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        content.addView(codeInput, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        content.addView(unlock, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
     }
 
