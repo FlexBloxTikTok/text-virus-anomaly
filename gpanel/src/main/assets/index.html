@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#ffffff"><title>Search</title>
 <style>
-:root{--bg:#fff;--fg:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px Arial,sans-serif;min-height:100vh}.loading{position:fixed;inset:0;background:#fff;display:grid;place-items:center;z-index:5}.spinner{width:34px;height:34px;border:3px solid #e8eaed;border-top-color:#4285f4;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.home{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:18vh 18px 30px}.brand{font-size:clamp(48px,15vw,76px);font-weight:600;letter-spacing:-5px;margin-bottom:26px;user-select:none}.brand span:nth-child(1){color:#4285f4}.brand span:nth-child(2){color:#ea4335}.brand span:nth-child(3){color:#fbbc05}.brand span:nth-child(4){color:#4285f4}.brand span:nth-child(5){color:#34a853}.brand span:nth-child(6){color:#ea4335}.search{width:min(100%,580px);height:50px;border:1px solid var(--line);border-radius:28px;display:flex;align-items:center;padding:0 16px;gap:10px;box-shadow:0 1px 4px #00000012}.search:focus-within,.search:hover{box-shadow:0 1px 7px #0002}.search input{border:0;outline:0;flex:1;min-width:0;font-size:16px;background:transparent;color:var(--fg)}button{font:inherit;cursor:pointer}.go{border:0;background:var(--blue);color:#fff;border-radius:5px;padding:10px 18px;margin-top:24px}.hint{color:var(--muted);font-size:12px;margin-top:24px}.admin{display:none;position:fixed;inset:0;background:var(--bg);z-index:4;padding:22px 18px;overflow:auto}.admin h2{font-size:22px}.top{display:flex;align-items:center;justify-content:space-between}.close{border:1px solid var(--line);background:transparent;border-radius:20px;padding:8px 14px;color:var(--fg)}.field{display:block;margin:18px 0;color:var(--muted);font-size:13px}.field input,.field select{display:block;width:100%;padding:12px;margin-top:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:16px}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:10px}.note{color:var(--muted);font-size:12px;line-height:1.5}
+:root{--bg:#fff;--fg:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px Arial,sans-serif;min-height:100vh}.loading{position:fixed;inset:0;background:#fff;display:grid;place-items:center;z-index:5;overflow:hidden}.spinner{width:34px;height:34px;border:3px solid #e8eaed;border-top-color:#4285f4;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.skip{position:absolute;right:12px;bottom:14px;border:1px solid #f2f2f2;background:rgba(255,255,255,.78);color:#d7d7d7;border-radius:18px;padding:8px 13px;font-size:12px;z-index:2;opacity:.42}.skip:focus{opacity:1;outline:2px solid #aaa}.dim{position:absolute;inset:0;background:rgba(15,18,25,0);pointer-events:none;transition:background 700ms ease;z-index:1}.dim.active{background:rgba(15,18,25,.22)}.brand.glitch{ text-shadow:2px 0 rgba(234,67,53,.35),-2px 0 rgba(66,133,244,.35);transform:skewX(-2deg);transition:transform .25s ease,text-shadow .25s ease}.home{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:18vh 18px 30px}.brand{font-size:clamp(48px,15vw,76px);font-weight:600;letter-spacing:-5px;margin-bottom:26px;user-select:none}.brand span:nth-child(1){color:#4285f4}.brand span:nth-child(2){color:#ea4335}.brand span:nth-child(3){color:#fbbc05}.brand span:nth-child(4){color:#4285f4}.brand span:nth-child(5){color:#34a853}.brand span:nth-child(6){color:#ea4335}.search{width:min(100%,580px);height:50px;border:1px solid var(--line);border-radius:28px;display:flex;align-items:center;padding:0 16px;gap:10px;box-shadow:0 1px 4px #00000012}.search:focus-within,.search:hover{box-shadow:0 1px 7px #0002}.search input{border:0;outline:0;flex:1;min-width:0;font-size:16px;background:transparent;color:var(--fg)}button{font:inherit;cursor:pointer}.go{border:0;background:var(--blue);color:#fff;border-radius:5px;padding:10px 18px;margin-top:24px}.hint{color:var(--muted);font-size:12px;margin-top:24px}.admin{display:none;position:fixed;inset:0;background:var(--bg);z-index:4;padding:22px 18px;overflow:auto}.admin h2{font-size:22px}.top{display:flex;align-items:center;justify-content:space-between}.close{border:1px solid var(--line);background:transparent;border-radius:20px;padding:8px 14px;color:var(--fg)}.field{display:block;margin:18px 0;color:var(--muted);font-size:13px}.field input,.field select{display:block;width:100%;padding:12px;margin-top:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:16px}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:10px}.note{color:var(--muted);font-size:12px;line-height:1.5}
 </style></head><body>
-<div class="loading" id="loading"><div class="spinner" aria-label="Loading"></div></div>
+<div class="loading" id="loading"><div class="spinner" aria-label="Loading"></div><button class="skip" id="skip" aria-label="Skip intro">Skip</button><div class="dim" id="dim"></div></div>
 <main class="home" id="home"><div class="brand" id="secret" aria-label="Search"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
 <form id="searchForm" class="search"><span style="color:#9aa0a6">⌕</span><input id="query" autocomplete="off" aria-label="Search" placeholder="Search the web"><button type="submit" style="border:0;background:transparent;color:#4285f4">➜</button></form>
 <button class="go" onclick="document.getElementById('searchForm').requestSubmit()">Search</button><div class="hint">Long-press the logo for Admin Panel</div></main>
@@ -21,5 +21,38 @@ try{cfg={...cfg,...JSON.parse(localStorage.getItem('gpanel-settings')||'{}')}}ca
 function apply(){document.documentElement.style.setProperty('--blue',cfg.accent);document.documentElement.style.setProperty('--bg',cfg.background);document.documentElement.style.setProperty('--fg',cfg.background==='#202124'?'#f1f3f4':'#202124');document.documentElement.style.setProperty('--line',cfg.background==='#202124'?'#5f6368':'#dadce0');$('query').placeholder=cfg.placeholder;$('provider').value=cfg.provider;$('accent').value=cfg.accent;$('background').value=cfg.background;$('placeholder').value=cfg.placeholder}
 apply();$('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=$('query').value.trim();if(!q)return;const base=cfg.provider==='bing'?'https://www.bing.com/search?q=':cfg.provider==='duck'?'https://duckduckgo.com/?q=':'https://www.google.com/search?q=';location.href=base+encodeURIComponent(q)});
 let pressTimer;$('secret').addEventListener('touchstart',()=>{pressTimer=setTimeout(()=>$('admin').style.display='block',650)});['touchend','touchmove','touchcancel'].forEach(ev=>$('secret').addEventListener(ev,()=>clearTimeout(pressTimer)));$('secret').addEventListener('contextmenu',e=>{e.preventDefault();$('admin').style.display='block'});$('close').onclick=()=>$('admin').style.display='none';$('apply').onclick=()=>{cfg={provider:$('provider').value,accent:$('accent').value,background:$('background').value,placeholder:$('placeholder').value.trim()||'Search the web'};localStorage.setItem('gpanel-settings',JSON.stringify(cfg));apply();$('admin').style.display='none'};$('reset').onclick=()=>{cfg={provider:'google',accent:'#1a73e8',background:'#ffffff',placeholder:'Search the web'};localStorage.removeItem('gpanel-settings');apply()};
-setTimeout(()=>{$('loading').style.display='none';$('home').style.display='flex'},120000);
+// The intro uses gentle, slow visual changes rather than rapid flashes or a full black screen.
+let startedAt=Date.now(), introDone=false, audioCtx=null, glitchCount=0;
+function finishIntro(){if(introDone)return;introDone=true;$('loading').style.display='none';$('home').style.display='flex';}
+$('skip').addEventListener('click',finishIntro);
+function gentleGlitchSound(){
+  // Browsers require a user gesture before audio can play. Keep this sound quiet.
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return;
+    if(!audioCtx)audioCtx=new Ctx();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const now=audioCtx.currentTime, osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(240,now);osc.frequency.exponentialRampToValueAtTime(125,now+.16);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
+    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.2);
+  }catch(e){}
+}
+function playGlitch(){
+  if(introDone)return;
+  glitchCount++;
+  const spinner=$('loading').querySelector('.spinner');
+  spinner.style.transform='translateX(2px)';
+  setTimeout(()=>{if(!introDone)spinner.style.transform='translateX(0)'},260);
+  gentleGlitchSound();
+  // Five seconds after each distortion, softly dim the screen for three seconds.
+  setTimeout(()=>{
+    if(introDone)return;
+    $('dim').classList.add('active');
+    setTimeout(()=>$('dim').classList.remove('active'),3000);
+  },5000);
+}
+const glitchTimer=setInterval(playGlitch,10000);
+$('loading').addEventListener('pointerdown',()=>{if(!audioCtx)gentleGlitchSound()},{once:true});
+setTimeout(()=>{clearInterval(glitchTimer);finishIntro()},120000);
 </script></body></html>
