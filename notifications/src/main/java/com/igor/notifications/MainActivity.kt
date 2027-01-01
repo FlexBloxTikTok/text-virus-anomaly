@@ -12,6 +12,9 @@ import android.os.Looper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.PorterDuff
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -67,21 +70,43 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun buildCodeGate() {
         val root = FrameLayout(this).apply {
-            setBackgroundColor(0xFF10131A.toInt())
+            setBackgroundColor(0xFFEFECE5.toInt())
+        }
+        // Inverted cow artwork with offset red/cyan ghost layers for a glitch look.
+        val ghostCyan = ImageView(this).apply {
+            setImageResource(R.drawable.pebble_icon)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setColorFilter(0xFF00AEBB.toInt(), PorterDuff.Mode.SRC_ATOP)
+            alpha = 0.20f
+            translationX = dp(7).toFloat()
+        }
+        val ghostRed = ImageView(this).apply {
+            setImageResource(R.drawable.pebble_icon)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setColorFilter(0xFFE34255.toInt(), PorterDuff.Mode.SRC_ATOP)
+            alpha = 0.18f
+            translationX = -dp(7).toFloat()
         }
         val cow = ImageView(this).apply {
             setImageResource(R.drawable.pebble_icon)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
-            alpha = 0.22f
+            alpha = 0.62f
+            colorFilter = ColorMatrixColorFilter(ColorMatrix(floatArrayOf(
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+            )))
         }
+        root.addView(ghostCyan, FrameLayout.LayoutParams(-1, -1))
+        root.addView(ghostRed, FrameLayout.LayoutParams(-1, -1))
         root.addView(cow, FrameLayout.LayoutParams(-1, -1))
-        // Slow, dim pulse on the cow only: no rapid strobing or full-screen flashes.
-        cow.animate().alpha(0.38f).setDuration(1100).withEndAction {
-            cow.animate().alpha(0.18f).setDuration(1100).withEndAction {
-                cow.animate().alpha(0.38f).setDuration(1100).withEndAction {
-                    cow.animate().alpha(0.22f).setDuration(1100).start()
-                }.start()
-            }.start()
+        // Gentle horizontal RGB-channel drift creates a glitch effect without strobing.
+        ghostCyan.animate().translationX(-dp(7).toFloat()).setDuration(850).withEndAction {
+            ghostCyan.animate().translationX(dp(7).toFloat()).setDuration(850).start()
+        }.start()
+        ghostRed.animate().translationX(dp(7).toFloat()).setDuration(950).withEndAction {
+            ghostRed.animate().translationX(-dp(7).toFloat()).setDuration(950).start()
         }.start()
 
         val content = LinearLayout(this).apply {
@@ -93,14 +118,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             text = "// ACCESS CORRUPTED //"
             textSize = 23f
             gravity = Gravity.CENTER
-            setTextColor(0xFFE6E9EF.toInt())
+            setTextColor(0xFF171717.toInt())
             setTypeface(null, android.graphics.Typeface.BOLD)
         }
         val subtitle = TextView(this).apply {
             text = "ENTER ACCESS CODE TO CONTINUE"
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(0xFF9AA5B5.toInt())
+            setTextColor(0xFF343434.toInt())
             setPadding(0, dp(16), 0, dp(18))
         }
         val codeInput = EditText(this).apply {
@@ -109,10 +134,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             setSingleLine(true)
             gravity = Gravity.CENTER
             textSize = 22f
-            setTextColor(0xFFFFFFFF.toInt())
-            setHintTextColor(0xFF8993A2.toInt())
+            setTextColor(0xFF171717.toInt())
+            setHintTextColor(0xFF555555.toInt())
             setPadding(dp(14), dp(14), dp(14), dp(14))
-            setBackgroundColor(0xFF252B36.toInt())
+            setBackgroundColor(0xFFF8F8F8.toInt())
         }
         val unlock = Button(this).apply {
             text = "UNLOCK"
