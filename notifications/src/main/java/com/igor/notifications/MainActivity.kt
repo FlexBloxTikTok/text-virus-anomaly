@@ -5,6 +5,10 @@ import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -35,12 +39,80 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private var imageUri: Uri? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var startupTone: ToneGenerator? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = TextToSpeech(this, this)
         createChannel()
-        buildScreen()
+        playCorruptedStartupSound()
+        buildCodeGate()
+    }
+
+    private fun playCorruptedStartupSound() {
+        try {
+            startupTone = ToneGenerator(AudioManager.STREAM_MUSIC, 25)
+            startupTone?.startTone(ToneGenerator.TONE_DTMF_1, 100)
+            mainHandler.postDelayed({ startupTone?.startTone(ToneGenerator.TONE_DTMF_9, 90) }, 125)
+            mainHandler.postDelayed({ startupTone?.startTone(ToneGenerator.TONE_DTMF_3, 130) }, 250)
+            mainHandler.postDelayed({ startupTone?.release(); startupTone = null }, 430)
+        } catch (_: Exception) {
+            startupTone?.release()
+            startupTone = null
+        }
+    }
+
+    private fun buildCodeGate() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(28), dp(28), dp(28))
+            setBackgroundColor(0xFF10131A.toInt())
+        }
+        val heading = TextView(this).apply {
+            text = "// ACCESS CORRUPTED //"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFE6E9EF.toInt())
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        val subtitle = TextView(this).apply {
+            text = "ENTER ACCESS CODE TO CONTINUE"
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF9AA5B5.toInt())
+            setPadding(0, dp(16), 0, dp(18))
+        }
+        val codeInput = EditText(this).apply {
+            hint = "4-digit code"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            setSingleLine(true)
+            gravity = Gravity.CENTER
+            textSize = 22f
+            setTextColor(0xFFFFFFFF.toInt())
+            setHintTextColor(0xFF8993A2.toInt())
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            setBackgroundColor(0xFF252B36.toInt())
+        }
+        val unlock = Button(this).apply {
+            text = "UNLOCK"
+            isAllCaps = false
+            textSize = 16f
+            setOnClickListener {
+                if (codeInput.text.toString() == "0987") {
+                    buildScreen()
+                } else {
+                    codeInput.error = "Incorrect code"
+                    codeInput.text.clear()
+                }
+            }
+        }
+        root.addView(heading, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(subtitle, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(codeInput, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(unlock, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        setContentView(root)
     }
 
     private fun buildScreen() {
@@ -222,6 +294,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     override fun onDestroy() {
         tts?.stop()
         tts?.shutdown()
+        startupTone?.release()
+        startupTone = null
         super.onDestroy()
     }
 }
