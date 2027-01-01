@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sniper: City Ops</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;background:#111}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 4px #000}
+.brand{font-weight:900;letter-spacing:2px;font-size:15px}.sub{font-size:10px;color:#c7d5e4;letter-spacing:1px;margin-top:4px}
+.stat{background:#091421d9;border:1px solid #50657b;padding:8px 11px;border-radius:7px;font-weight:bold;font-size:13px}
+#mission{position:absolute;top:68px;left:14px;background:#091421c9;padding:8px 10px;border-left:3px solid #e5ad43;font-size:12px;max-width:220px}
+#cross{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);opacity:.85}
+#cross:before,#cross:after{content:"";position:absolute;background:#e8f4f7;box-shadow:0 0 4px #000}
+#cross:before{width:1px;height:30px;left:14px}#cross:after{height:1px;width:30px;top:14px}
+#scope{display:none;position:absolute;inset:0;border:24px solid #05090d;border-radius:50%;box-shadow:inset 0 0 0 2px #c5d4d6;background:#0002}
+#scope:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d8e4df99}
+#scope:after{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#d8e4df99}
+#controls{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:auto}
+button{border:1px solid #8495a4;background:#101e2c;color:white;border-radius:10px;font-weight:bold;letter-spacing:1px;padding:13px 16px;min-width:76px;box-shadow:0 3px 0 #05090d}
+button:active{background:#334b60;transform:translateY(2px);box-shadow:none}
+#fire{background:#a43b35;border-color:#ef9a81;min-width:90px;height:76px;border-radius:50%;font-size:14px}
+#zoom{min-width:70px}#reload{min-width:78px}
+#centerMsg{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);text-align:center;width:85%;text-shadow:0 3px 8px #000}
+#centerMsg h1{font-size:clamp(25px,5vw,48px);letter-spacing:3px;margin:0 0 8px}
+#centerMsg p{color:#d2dfeb;font-size:14px;line-height:1.5}
+#start{pointer-events:auto;background:#d59b35;color:#10151b;border:0;padding:15px 28px;margin-top:10px}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:22px;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .15s}
+#bottomHint{position:absolute;bottom:102px;left:50%;transform:translateX(-50%);font-size:10px;color:#d5e0e9;background:#07111bcc;padding:6px 10px;border-radius:6px;white-space:nowrap}
+@media(max-height:430px){.top{top:7px}.stat{padding:6px 8px}#mission{top:52px}#controls{bottom:8px}button{padding:9px 12px}#fire{height:62px}#bottomHint{bottom:78px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="top"><div><div class="brand">SNIPER: CITY OPS</div><div class="sub">URBAN TRAINING SIMULATOR</div></div><div class="stat">SCORE <span id="score">0000</span> &nbsp; | &nbsp; <span id="ammo">05</span> / 25</div></div>
+ <div id="mission">MISSION 01<br><b>Tag 5 training drones</b><br><span id="progress">TARGETS: 0 / 5</span></div>
+ <div id="cross"></div><div id="scope"></div>
+ <div id="centerMsg"><h1>SNIPER: CITY OPS</h1><p>Explore a stylised city skyline and tag the flying training drones.<br>Swipe to aim • Tap FIRE • Zoom for a closer view</p><button id="start">START MISSION</button></div>
+ <div id="toast"></div>
+ <div id="bottomHint">SWIPE ANYWHERE TO AIM</div>
+ <div id="controls"><button id="reload">RELOAD</button><button id="zoom">1× ZOOM</button><button id="fire">FIRE</button></div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id);
+let w=0,h=0,playing=false,score=0,ammo=5,zoom=1,hits=0,shots=0,targets=[],yaw=0,pitch=0,last=0,toastTimer=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=Math.floor(w*d);c.height=Math.floor(h*d);ctx.setTransform(d,0,0,d,0,0);w=innerWidth;h=innerHeight}
+addEventListener('resize',resize);resize();
+function makeTarget(){return {x:rand(-.82,.82),y:rand(-.42,.27),z:rand(.25,1),phase:rand(0,6.28),r:rand(8,13)}}
+for(let i=0;i<6;i++)targets.push(makeTarget());
+function project(x,y,z){const f=(Math.min(w,h)*.8)*zoom/(.45+z*.75);return {x:w/2+(x-yaw)*f,y:h*.47+(y-pitch)*f*.9,f}}
+function sky(){
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#182b42');g.addColorStop(.55,'#59758a');g.addColorStop(1,'#c19b72');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#f0c78c';ctx.beginPath();ctx.arc(w*.78,h*.2,Math.min(w,h)*.07,0,7);ctx.fill();
+ // distant skyline
+ for(let i=0;i<20;i++){let bw=w/14, x=((i*113-yaw*110)% (w+bw)+w+bw)%(w+bw)-bw;let bh=h*(.12+(i*37%29)/100);ctx.fillStyle=['#34495a','#405568','#293d50'][i%3];ctx.fillRect(x,h*.48-bh,bw*.8,bh);ctx.fillStyle='#d5b77e';for(let yy=h*.48-bh+9;yy<h*.48-8;yy+=13)for(let xx=x+7;xx<x+bw*.8-4;xx+=12)if((Math.floor(xx+yy)+i)%3)ctx.fillRect(xx,yy,4,5)}
+ // road/buildings perspective
+ ctx.fillStyle='#26323a';ctx.beginPath();ctx.moveTo(0,h*.48);ctx.lineTo(w,h*.48);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+ ctx.fillStyle='#38434a';ctx.beginPath();ctx.moveTo(w*.42,h*.48);ctx.lineTo(w*.58,h*.48);ctx.lineTo(w*.96,h);ctx.lineTo(w*.04,h);ctx.fill();
+ ctx.strokeStyle='#b3a17d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.5,h*.49);ctx.lineTo(w*.5,h);ctx.stroke();
+ for(let i=0;i<8;i++){let yy=h*.52+i*i*h*.007;ctx.strokeStyle='#52616a';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}
+ // near block silhouettes
+ ctx.fillStyle='#1b2936';ctx.fillRect(0,h*.39,w*.13,h*.61);ctx.fillRect(w*.87,h*.36,w*.13,h*.64);
+ ctx.fillStyle='#c19d67';for(let side=0;side<2;side++)for(let i=0;i<4;i++){let x=side?w*.89+i%2*24:w*.02+i%2*24;let y=h*.43+Math.floor(i/2)*28;ctx.fillRect(x,y,10,13)}
+}
+function drawDrone(t,now){let p=project(t.x+Math.sin(now*.001+t.phase)*.045,t.y+Math.sin(now*.002+t.phase)*.025,t.z);let r=t.r*p.f/95;if(r<2)return;ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#d7e4e9';ctx.strokeStyle='#17232e';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.arc(0,0,r*.58,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#e8b34c';ctx.fillRect(-r*1.4,-r*.15,r*2.8,r*.3);ctx.fillStyle='#253e50';ctx.beginPath();ctx.arc(0,0,r*.18,0,7);ctx.fill();ctx.strokeStyle='#b8d2df';ctx.beginPath();ctx.moveTo(-r*1.6,-r*.9);ctx.lineTo(-r*.7,-r*.5);ctx.moveTo(r*1.6,-r*.9);ctx.lineTo(r*.7,-r*.5);ctx.stroke();ctx.restore();t.screen={x:p.x,y:p.y,r:Math.max(8,r*1.5)}}
+function weapon(){const x=w*.5,y=h*1.06;ctx.save();ctx.translate(x,y);ctx.fillStyle='#111a20';ctx.beginPath();ctx.moveTo(-w*.13,0);ctx.lineTo(-w*.08,-h*.17);ctx.lineTo(-w*.035,-h*.2);ctx.lineTo(w*.035,-h*.2);ctx.lineTo(w*.08,-h*.17);ctx.lineTo(w*.13,0);ctx.fill();ctx.fillStyle='#34434b';ctx.fillRect(-w*.025,-h*.23,w*.05,h*.11);ctx.fillStyle='#17242d';ctx.fillRect(-w*.04,-h*.15,w*.08,h*.18);ctx.restore()}
+function draw(now){ctx.clearRect(0,0,w,h);sky();for(const t of targets)drawDrone(t,now);weapon();if(playing){$('cross').style.display=zoom>1?'none':'block';$('scope').style.display=zoom>1?'block':'none'}requestAnimationFrame(draw)}
+function showToast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,650)}
+function updateHud(){$('score').textContent=String(score).padStart(4,'0');$('ammo').textContent=String(ammo).padStart(2,'0');$('progress').textContent='TARGETS: '+hits+' / 5'}
+function start(){playing=true;score=0;ammo=5;hits=0;shots=0;zoom=1;yaw=0;pitch=0;targets=Array.from({length:6},makeTarget);$('centerMsg').style.display='none';$('bottomHint').style.display='block';updateHud()}
+function finish(){playing=false;$('centerMsg').style.display='block';$('centerMsg').innerHTML='<h1>MISSION COMPLETE</h1><p>You tagged all five training drones.<br>Final score: '+score+'<br>Shots fired: '+shots+'</p><button id="again">PLAY AGAIN</button>';$('again').onclick=start}
+function fire(){if(!playing)return;if(ammo<=0){showToast('OUT OF AMMO — RELOAD');return}ammo--;shots++;let best=-1,dist=1e9;for(let i=0;i<targets.length;i++){let p=targets[i].screen;if(!p)continue;let d=Math.hypot(p.x-w/2,p.y-h/2);if(d<p.r&&d<dist){best=i;dist=d}}if(best>=0){score+=100;hits++;targets[best]=makeTarget();showToast('DRONE TAGGED +100')}else showToast('MISSED');updateHud();if(hits>=5)setTimeout(finish,500)}
+$('start').onclick=start;$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});$('reload').onclick=()=>{if(playing){ammo=5;updateHud();showToast('RELOADED')}};$('zoom').onclick=()=>{zoom=zoom===1?2:1;$('zoom').textContent=zoom+'× ZOOM';$('cross').style.display=zoom>1?'none':'block';$('scope').style.display=zoom>1?'block':'none'};
+let pointer=null,lastX=0,lastY=0;
+c.addEventListener('pointerdown',e=>{if(!playing)return;pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;c.setPointerCapture(pointer)});
+c.addEventListener('pointermove',e=>{if(pointer!==e.pointerId||!playing)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx/(w*zoom)*.7;pitch=Math.max(-.35,Math.min(.35,pitch+dy/(h*zoom)*.6))});
+function end(e){if(pointer===e.pointerId)pointer=null}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+requestAnimationFrame(draw);
+})();
+</script></body></html>
