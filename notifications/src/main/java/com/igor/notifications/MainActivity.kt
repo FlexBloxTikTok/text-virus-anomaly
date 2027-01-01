@@ -1,0 +1,222 @@
+package com.igor.notifications
+
+import android.Manifest
+import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import java.util.Locale
+
+class MainActivity : Activity(), TextToSpeech.OnInitListener {
+    private val channelId = "igor_custom_notifications"
+    private val requestNotifications = 701
+    private val pickImage = 702
+    private lateinit var titleInput: EditText
+    private lateinit var messageInput: EditText
+    private lateinit var soundCheck: CheckBox
+    private lateinit var speakCheck: CheckBox
+    private lateinit var imageStatus: TextView
+    private var imageUri: Uri? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tts = TextToSpeech(this, this)
+        createChannel()
+        buildScreen()
+    }
+
+    private fun buildScreen() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(24), dp(22), dp(24))
+            setBackgroundColor(0xFFF5F7FB.toInt())
+        }
+        val scroll = android.widget.ScrollView(this)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(12))
+        }
+        val heading = TextView(this).apply {
+            text = "Igor Notifications"
+            textSize = 27f
+            setTextColor(0xFF172033.toInt())
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        content.addView(heading)
+        content.addView(label("Create a notification that appears in Android's notification shade and on your lock screen."))
+        titleInput = EditText(this).apply {
+            hint = "Notification title"
+            setSingleLine(true)
+            textSize = 16f
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setBackgroundColor(0xFFFFFFFF.toInt())
+        }
+        content.addView(titleInput, fieldParams())
+        messageInput = EditText(this).apply {
+            hint = "Write your notification message..."
+            minLines = 3
+            maxLines = 5
+            textSize = 16f
+            gravity = Gravity.TOP
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setBackgroundColor(0xFFFFFFFF.toInt())
+        }
+        content.addView(messageInput, fieldParams())
+        soundCheck = CheckBox(this).apply {
+            text = "Play notification sound"
+            isChecked = true
+            textSize = 16f
+        }
+        speakCheck = CheckBox(this).apply {
+            text = "Read message aloud"
+            isChecked = false
+            textSize = 16f
+        }
+        content.addView(soundCheck)
+        content.addView(speakCheck)
+        val imageButton = Button(this).apply {
+            text = "Choose picture or GIF"
+            setOnClickListener {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                }
+                startActivityForResult(intent, pickImage)
+            }
+        }
+        content.addView(imageButton, fieldParams())
+        imageStatus = label("No image selected")
+        content.addView(imageStatus)
+        val send = Button(this).apply {
+            text = "SEND NOTIFICATION"
+            textSize = 16f
+            isAllCaps = false
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0xFF2457D6.toInt())
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener { sendNotification() }
+        }
+        content.addView(send, fieldParams())
+        content.addView(label("Sound and read-aloud can both be enabled. Pictures appear expanded where Android supports them. GIFs are shown as a still image in the notification."))
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+    }
+
+    private fun label(value: String): TextView = TextView(this).apply {
+        text = value
+        textSize = 14f
+        setTextColor(0xFF536078.toInt())
+        setPadding(0, dp(10), 0, dp(10))
+    }
+
+    private fun fieldParams() = LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        topMargin = dp(10)
+        bottomMargin = dp(8)
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun createChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = NotificationChannel(channelId, "Custom notifications", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Notifications created with Igor Notifications"
+                enableVibration(true)
+                setSound(if (soundCheckOrDefault()) android.provider.Settings.System.DEFAULT_NOTIFICATION_URI else null, null)
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun soundCheckOrDefault() = true
+
+    private fun sendNotification() {
+        val title = titleInput.text.toString().trim().ifEmpty { "Igor Notifications" }
+        val message = messageInput.text.toString().trim()
+        if (message.isEmpty()) {
+            messageInput.error = "Write a message first"
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), requestNotifications)
+            return
+        }
+        postNotification(title, message)
+    }
+
+    private fun postNotification(title: String, message: String) {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, channelId)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(Notification.BigTextStyle().bigText(message))
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setPriority(Notification.PRIORITY_HIGH)
+        if (!soundCheck.isChecked && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) builder.setSound(null)
+        imageUri?.let { uri ->
+            try {
+                contentResolver.openInputStream(uri)?.use { stream ->
+                    val bitmap = BitmapFactory.decodeStream(stream)
+                    if (bitmap != null) builder.setLargeIcon(bitmap).setStyle(
+                        Notification.BigPictureStyle().bigPicture(bitmap).setBigContentTitle(title).setSummaryText(message)
+                    )
+                }
+            } catch (_: Exception) { }
+        }
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
+        if (speakCheck.isChecked) {
+            val engine = tts
+            if (ttsReady && engine != null) engine.speak("$title. $message", TextToSpeech.QUEUE_FLUSH, null, "igor-notification")
+            else Toast.makeText(this, "Speech engine is still starting. Try again in a moment.", Toast.LENGTH_SHORT).show()
+        }
+        Toast.makeText(this, "Notification sent!", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            ttsReady = true
+            tts?.language = Locale.getDefault()
+        }
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == pickImage && resultCode == RESULT_OK) {
+            imageUri = data?.data
+            imageStatus.text = if (imageUri == null) "No image selected" else "Picture/GIF selected ✓"
+        }
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+}
