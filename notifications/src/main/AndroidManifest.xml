@@ -5,6 +5,7 @@
     <application
         android:theme="@style/NotifyTheme"
         android:label="Dog Xylophone Toilet"
+        android:description="Custom notification sender"
         android:icon="@drawable/pebble_icon"
         android:roundIcon="@drawable/pebble_icon"
         android:allowBackup="false"
