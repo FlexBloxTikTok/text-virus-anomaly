@@ -29,7 +29,7 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build Android APK
-        run: gradle :app:assembleDebug :cityops:assembleDebug :gpanel:assembleDebug
+        run: gradle :app:assembleDebug :cityops:assembleDebug :gpanel:assembleDebug :notifications:assembleDebug
       - name: Upload Shooter - Looter APK
         uses: actions/upload-artifact@v4
         with:
@@ -45,3 +45,8 @@ jobs:
         with:
           name: blank-google-admin-apk
           path: gpanel/build/outputs/apk/debug/gpanel-debug.apk
+      - name: Upload Pocket Pebble APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-pebble-apk
+          path: notifications/build/outputs/apk/debug/notifications-debug.apk
