@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'Text-Virus-Anomaly.apk'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,12 +27,29 @@ jobs:
           gradle-version: '8.9'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+          accept-android-sdk-licenses: true
       - name: Build debug APK
         run: gradle assembleDebug
+      - name: Copy APK to repository root
+        run: cp app/build/outputs/apk/debug/app-debug.apk Text-Virus-Anomaly.apk
+      - name: Commit APK to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Text-Virus-Anomaly.apk
+          if git diff --cached --quiet; then
+            echo "APK is unchanged; no commit needed."
+          else
+            git commit -m "Add latest Android APK"
+            git push
+          fi
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: text-virus-anomaly-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: text-virus-anomaly-apk
+          path: Text-Virus-Anomaly.apk
