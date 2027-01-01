@@ -163,54 +163,96 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun buildScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(24), dp(22), dp(24))
-            setBackgroundColor(0xFFF5F7FB.toInt())
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            setBackgroundColor(0xFF080D18.toInt())
         }
         val scroll = android.widget.ScrollView(this)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, dp(12))
+            setPadding(0, 0, 0, dp(18))
         }
+
+        val topLine = TextView(this).apply {
+            text = "IGOR SYSTEMS  /  NOTIFICATION ENGINE                         v4.8.1"
+            textSize = 10f
+            setTextColor(0xFF48D9D0.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+        }
+        content.addView(topLine)
         val heading = TextView(this).apply {
-            text = "Igor Notifications"
-            textSize = 27f
-            setTextColor(0xFF172033.toInt())
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            text = "NOTIFICATION\\nCONTROL CENTRE"
+            textSize = 28f
+            setTextColor(0xFFF3F6FF.toInt())
+            setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(10), 0, dp(4))
         }
         content.addView(heading)
-        content.addView(label("Create a notification that appears in Android's notification shade and on your lock screen."))
+        val status = TextView(this).apply {
+            text = "● ENGINE ONLINE     /     ANDROID BRIDGE ACTIVE     /     ACCESS LEVEL: 04"
+            textSize = 10f
+            setTextColor(0xFF65D69B.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(0, 0, 0, dp(14))
+        }
+        content.addView(status)
+
+        content.addView(sectionHeader("01  /  PAYLOAD CONFIGURATION"))
         titleInput = EditText(this).apply {
             hint = "Notification title"
             setSingleLine(true)
-            textSize = 16f
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            setBackgroundColor(0xFFFFFFFF.toInt())
+            textSize = 15f
+            setTextColor(0xFFEAF0FF.toInt())
+            setHintTextColor(0xFF71809B.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(dp(13), dp(12), dp(13), dp(12))
+            setBackgroundColor(0xFF182338.toInt())
         }
         content.addView(titleInput, fieldParams())
         messageInput = EditText(this).apply {
-            hint = "Write your notification message..."
-            minLines = 3
-            maxLines = 5
-            textSize = 16f
+            hint = "Enter message payload..."
+            minLines = 4
+            maxLines = 6
+            textSize = 14f
             gravity = Gravity.TOP
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            setBackgroundColor(0xFFFFFFFF.toInt())
+            setTextColor(0xFFEAF0FF.toInt())
+            setHintTextColor(0xFF71809B.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(dp(13), dp(12), dp(13), dp(12))
+            setBackgroundColor(0xFF182338.toInt())
         }
         content.addView(messageInput, fieldParams())
+        content.addView(microLabel("STRING / UTF-8     •     TITLE LIMIT: ANDROID CONTROLLED"))
+        content.addView(microLabel("BODY DATA / MULTI-LINE     •     EMPTY PAYLOADS REJECTED"))
+
+        content.addView(sectionHeader("02  /  DELIVERY PARAMETERS"))
+        val deliveryPanel = panel()
         soundCheck = CheckBox(this).apply {
-            text = "Play notification sound"
+            text = "AUDIO OUTPUT / notification sound"
             isChecked = true
-            textSize = 16f
+            textSize = 13f
+            setTextColor(0xFFEAF0FF.toInt())
+            buttonTintList = android.content.res.ColorStateList.valueOf(0xFF48D9D0.toInt())
         }
         speakCheck = CheckBox(this).apply {
-            text = "Read message aloud"
+            text = "TTS SUBSYSTEM / read message aloud"
             isChecked = false
-            textSize = 16f
+            textSize = 13f
+            setTextColor(0xFFEAF0FF.toInt())
+            buttonTintList = android.content.res.ColorStateList.valueOf(0xFF48D9D0.toInt())
         }
-        content.addView(soundCheck)
-        content.addView(speakCheck)
+        deliveryPanel.addView(soundCheck)
+        deliveryPanel.addView(speakCheck)
+        deliveryPanel.addView(microLabel("CHANNEL ROUTING: SOUND or SILENT"))
+        content.addView(deliveryPanel, fieldParams())
+
+        content.addView(sectionHeader("03  /  MEDIA ATTACHMENT"))
+        val mediaPanel = panel()
         val imageButton = Button(this).apply {
-            text = "Choose picture or GIF"
+            text = "SELECT IMAGE / GIF  >"
+            isAllCaps = false
+            setTextColor(0xFF48D9D0.toInt())
+            setBackgroundColor(0xFF22334D.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
             setOnClickListener {
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
@@ -220,23 +262,63 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 startActivityForResult(intent, pickImage)
             }
         }
-        content.addView(imageButton, fieldParams())
-        imageStatus = label("No image selected")
-        content.addView(imageStatus)
+        mediaPanel.addView(imageButton, LinearLayout.LayoutParams(-1, dp(48)))
+        imageStatus = TextView(this).apply {
+            text = "ATTACHMENT: NONE"
+            textSize = 11f
+            setTextColor(0xFF9BAAC3.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            setPadding(0, dp(8), 0, dp(4))
+        }
+        mediaPanel.addView(imageStatus)
+        mediaPanel.addView(microLabel("SUPPORTED INPUT: IMAGE/*     /     GIF PREVIEW: STATIC"))
+        content.addView(mediaPanel, fieldParams())
+
+        content.addView(sectionHeader("04  /  DIAGNOSTICS"))
+        val diagnostics = panel()
+        diagnostics.addView(microLabel("ENGINE       [ READY ]"))
+        diagnostics.addView(microLabel("PERMISSION   [ REQUESTED WHEN REQUIRED ]"))
+        diagnostics.addView(microLabel("TRANSPORT    [ ANDROID NOTIFICATION MANAGER ]"))
+        diagnostics.addView(microLabel("ENCRYPTION   [ NOT APPLICABLE / LOCAL DEMO ]"))
+        content.addView(diagnostics, fieldParams())
+
         val send = Button(this).apply {
-            text = "SEND NOTIFICATION"
-            textSize = 16f
+            text = "EXECUTE  /  SEND NOTIFICATION"
+            textSize = 14f
             isAllCaps = false
-            setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundColor(0xFF2457D6.toInt())
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextColor(0xFF07121B.toInt())
+            setBackgroundColor(0xFF48D9D0.toInt())
+            setPadding(dp(12), dp(15), dp(12), dp(15))
             setOnClickListener { sendNotification() }
         }
         content.addView(send, fieldParams())
-        content.addView(label("Sound and read-aloud can both be enabled. Pictures appear expanded where Android supports them. GIFs are shown as a still image in the notification."))
+        content.addView(microLabel("END OF CONFIGURATION  //  CHECK PAYLOAD BEFORE EXECUTION"))
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun sectionHeader(value: String): TextView = TextView(this).apply {
+        text = value
+        textSize = 12f
+        setTextColor(0xFF48D9D0.toInt())
+        typeface = android.graphics.Typeface.MONOSPACE or android.graphics.Typeface.BOLD
+        setPadding(0, dp(18), 0, dp(7))
+    }
+
+    private fun microLabel(value: String): TextView = TextView(this).apply {
+        text = value
+        textSize = 10f
+        setTextColor(0xFF91A2BD.toInt())
+        typeface = android.graphics.Typeface.MONOSPACE
+        setPadding(0, dp(4), 0, dp(4))
+    }
+
+    private fun panel(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        setBackgroundColor(0xFF111C2D.toInt())
     }
 
     private fun label(value: String): TextView = TextView(this).apply {
