@@ -29,7 +29,7 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build Android APK
-        run: gradle :app:assembleDebug :cityops:assembleDebug
+        run: gradle :app:assembleDebug :cityops:assembleDebug :gpanel:assembleDebug
       - name: Upload Shooter - Looter APK
         uses: actions/upload-artifact@v4
         with:
@@ -40,3 +40,8 @@ jobs:
         with:
           name: sniper-city-ops-apk
           path: cityops/build/outputs/apk/debug/cityops-debug.apk
+      - name: Upload Blank Google Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blank-google-admin-apk
+          path: gpanel/build/outputs/apk/debug/gpanel-debug.apk
