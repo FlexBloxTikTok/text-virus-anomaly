@@ -23,7 +23,8 @@ import android.widget.Toast
 import java.util.Locale
 
 class MainActivity : Activity(), TextToSpeech.OnInitListener {
-    private val channelId = "igor_custom_notifications"
+    private val channelSoundId = "igor_custom_notifications_sound"
+    private val channelSilentId = "igor_custom_notifications_silent"
     private val requestNotifications = 701
     private val pickImage = 702
     private lateinit var titleInput: EditText
@@ -138,16 +139,20 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
-            val channel = NotificationChannel(channelId, "Custom notifications", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Notifications created with Igor Notifications"
+            val soundChannel = NotificationChannel(channelSoundId, "Custom notifications (sound)", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Custom notifications with sound"
                 enableVibration(true)
-                setSound(if (soundCheckOrDefault()) android.provider.Settings.System.DEFAULT_NOTIFICATION_URI else null, null)
+                setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, null)
             }
-            manager.createNotificationChannel(channel)
+            val silentChannel = NotificationChannel(channelSilentId, "Custom notifications (silent)", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Custom notifications without sound"
+                setSound(null, null)
+                enableVibration(false)
+            }
+            manager.createNotificationChannel(soundChannel)
+            manager.createNotificationChannel(silentChannel)
         }
     }
-
-    private fun soundCheckOrDefault() = true
 
     private fun sendNotification() {
         val title = titleInput.text.toString().trim().ifEmpty { "Igor Notifications" }
@@ -166,7 +171,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun postNotification(title: String, message: String) {
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, channelId)
+            Notification.Builder(this, if (soundCheck.isChecked) channelSoundId else channelSilentId)
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
