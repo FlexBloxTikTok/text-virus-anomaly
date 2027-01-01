@@ -29,10 +29,9 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Accept Android SDK licenses and install required packages
+      - name: Install required Android SDK packages
         shell: bash
         run: |
-          yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: gradle assembleDebug
