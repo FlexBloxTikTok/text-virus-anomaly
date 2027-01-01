@@ -29,9 +29,14 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build Android APK
-        run: gradle :app:assembleDebug
-      - name: Upload APK artifact
+        run: gradle :app:assembleDebug :cityops:assembleDebug
+      - name: Upload Shooter - Looter APK
         uses: actions/upload-artifact@v4
         with:
           name: shooter-looter-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload Sniper City Ops APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sniper-city-ops-apk
+          path: cityops/build/outputs/apk/debug/cityops-debug.apk
