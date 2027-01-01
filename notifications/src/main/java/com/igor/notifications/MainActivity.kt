@@ -303,7 +303,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         text = value
         textSize = 12f
         setTextColor(0xFF48D9D0.toInt())
-        typeface = android.graphics.Typeface.MONOSPACE or android.graphics.Typeface.BOLD
+        setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
         setPadding(0, dp(18), 0, dp(7))
     }
 
